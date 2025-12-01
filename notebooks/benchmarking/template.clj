@@ -13,14 +13,14 @@
    [tablecloth.api :as tc]
    [tech.v3.dataset.reductions :as dsr]
    [tech.v3.datatype.functional :as dfn]
-   ;; [witan.cic.benchmarking.regional-neighbours :as rn]
+   [witan.cic.benchmarking.regional-neighbours :as rn]
    [witan.cic.benchmarking.statistical-neighbours :as sn]
    [witan.population.england :as pop])
   (:import
    (java.time LocalDateTime)
    (java.time.format DateTimeFormatter)))
 
-(def la-name "Surrey")
+(def la-name "Cumberland")
 (def statistical-neighbours-pred (sn/neighbours-name-pred la-name))
 
 (def out-dir "doc/")
@@ -32,6 +32,18 @@
     :max-age   18
     :min-year  2011
     :max-year  2025}))
+
+(def mc-logo-url "https://www.mastodonc.com/wp-content/themes/MastodonC-2018/dist/images/logo_mastodonc.png")
+
+(defn mc-logo []
+  (clerk/html
+   {::clerk/width :full}
+   [:div.fixed.bottom-0.right-12 [:a {:href "https://www.mastodonc.com/"} [:img {:src mc-logo-url}]]]))
+
+(defn watermark []
+  (clerk/html
+   {::clerk/width :full}
+   [:div.fixed.bottom-0.left-12 [:p.font-sans.italic la-name]]))
 
 (def background-population-total
   (-> background-population-by-age
@@ -138,6 +150,12 @@
   (-> cla-number-and-rate
       (tc/select-rows #(= "Children starting to be looked after each year" (:population_count %)))))
 
+^::clerk/no-cache
+(def build-string
+  (format "Built from commit %s on %s"
+          (build/git-process {:git-args "rev-parse --short HEAD"})
+          (DateTimeFormatter/.format DateTimeFormatter/ISO_LOCAL_DATE (LocalDateTime/now))))
+
 (
 ;;; Deck
  )
@@ -152,9 +170,7 @@
    [:h1.text-6xl.font-extrabold.mb-12
     (format "Benchmarking results for %s" la-name)]
    [:p.text-4xl.font-bold.italic "Presented by Mastodon C"]
-   [:p (format "Built from commit %s on %s"
-               (build/git-process {:git-args "rev-parse --short HEAD"})
-               (DateTimeFormatter/.format DateTimeFormatter/ISO_LOCAL_DATE (LocalDateTime/now)))]
+   [:p build-string]
    [:p.text-3xl.mt-12 "Use ⬅️➡️ keys to navigate and ESC to see an overview."]]))
 
 ;; ---
@@ -167,6 +183,9 @@
       (tc/rename-columns {:sn_name "Neighbour Name"
                           :sn "Neighbour Rank"
                           :sn_prox "Statistical Proximity"}))))
+
+(watermark)
+(mc-logo)
 
 ;; ---
 ;;; ## Children Looked After vs Statistical Neighbours
@@ -191,6 +210,8 @@
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Looked After"})))))
 
+(watermark)
+(mc-logo)
 
 ;; ---
 ;;; ## Children Looked After vs National
@@ -215,6 +236,9 @@
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Looked After"})))))
 
+(watermark)
+(mc-logo)
+
 ;; ---
 ;;; ## Children Starting to be Looked After vs Statistical Neighbours
 (clerk/row
@@ -238,6 +262,8 @@
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Starting"})))))
 
+(watermark)
+(mc-logo)
 
 ;; ---
 ;;; ## Children Starting to be Looked After vs National
@@ -262,6 +288,9 @@
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Starting"})))))
 
+(watermark)
+(mc-logo)
+
 ;; ---
 ;;; ## Children Ceasing to be Looked After vs Statistical Neighbours
 (clerk/row
@@ -285,6 +314,8 @@
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Ceasing"})))))
 
+(watermark)
+(mc-logo)
 
 ;; ---
 ;;; ## Children Ceasing to be Looked After vs National
@@ -308,3 +339,6 @@
        (tc/select-columns [:time_period :number])
        (tc/order-by [:time_period])
        (tc/rename-columns {:time_period "Year" :number "Children Ceasing"})))))
+
+(watermark)
+(mc-logo)
